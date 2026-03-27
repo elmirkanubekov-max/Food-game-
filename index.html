@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Браузерная игра</title>
+<style>
+    body {
+        margin: 0;
+        background: #0f172a;
+        color: white;
+        font-family: Arial;
+        text-align: center;
+    }
+    canvas {
+        background: #1e293b;
+        display: block;
+        margin: 20px auto;
+        border-radius: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Собери еду 🍎</h1>
+<p>Счёт: <span id="score">0</span></p>
+
+<canvas id="game" width="400" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {
+    x: 200,
+    y: 200,
+    size: 20,
+    speed: 3
+};
+
+let food = {
+    x: Math.random() * 380,
+    y: Math.random() * 380,
+    size: 10
+};
+
+let score = 0;
+let keys = {};
+
+// управление
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// движение
+function movePlayer() {
+    if (keys["ArrowUp"]) player.y -= player.speed;
+    if (keys["ArrowDown"]) player.y += player.speed;
+    if (keys["ArrowLeft"]) player.x -= player.speed;
+    if (keys["ArrowRight"]) player.x += player.speed;
+}
+
+// границы (Game Over)
+function checkBounds() {
+    if (
+        player.x < 0 ||
+        player.y < 0 ||
+        player.x > canvas.width - player.size ||
+        player.y > canvas.height - player.size
+    ) {
+        alert("Game Over! Счёт: " + score);
+        location.reload();
+    }
+}
+
+// столкновение
+function collision(a, b) {
+    return (
+        a.x < b.x + b.size &&
+        a.x + a.size > b.x &&
+        a.y < b.y + b.size &&
+        a.y + a.size > b.y
+    );
+}
+
+// новая еда
+function spawnFood() {
+    food.x = Math.random() * (canvas.width - food.size);
+    food.y = Math.random() * (canvas.height - food.size);
+}
+
+// отрисовка
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // игрок
+    ctx.fillStyle = "lime";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+
+    // еда
+    ctx.fillStyle = "red";
+    ctx.beginPath();
+    ctx.arc(food.x, food.y, food.size, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// игра
+function update() {
+    movePlayer();
+    checkBounds();
+
+    if (collision(player, food)) {
+        score++;
+        document.getElementById("score").innerText = score;
+        spawnFood();
+
+        // ускорение
+        if (score % 5 === 0) {
+            player.speed += 0.5;
+        }
+    }
+}
+
+// цикл игры
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
